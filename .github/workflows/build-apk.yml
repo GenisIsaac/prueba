@@ -16,16 +16,19 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
 
       - name: Compilar APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          DIR=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -1)")
+          echo "Proyecto en: $DIR"
+          ls -la "$DIR" "$DIR/app"
+          cd "$DIR"
+          gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: mantaro-integral-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/outputs/apk/debug/app-debug.apk"
